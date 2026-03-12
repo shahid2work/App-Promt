@@ -108,6 +108,67 @@ Table: app_settings
   smtp_from_address, use_tls
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+DATABASE SETUP — H2 EMBEDDED (DEFAULT)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Use H2 in FILE mode so data persists across restarts.
+NO server, NO install — H2 runs inside the JVM automatically.
+
+application.yml (default / local profile):
+
+  spring:
+    datasource:
+      url: jdbc:h2:file:./data/monitordb
+      driver-class-name: org.h2.Driver
+      username: sa
+      password: ""
+    h2:
+      console:
+        enabled: true
+        path: /h2-console     ← browser UI for inspecting data
+    jpa:
+      database-platform: org.hibernate.dialect.H2Dialect
+      hibernate:
+        ddl-auto: update      ← auto-creates all tables on startup
+      show-sql: false
+
+pom.xml dependency:
+  <dependency>
+    <groupId>com.h2database</groupId>
+    <artifactId>h2</artifactId>
+    <scope>runtime</scope>
+  </dependency>
+
+Data is stored in: ./data/monitordb.mv.db  (auto-created on first run)
+H2 console available at: http://localhost:8080/h2-console
+  → JDBC URL: jdbc:h2:file:./data/monitordb
+  → Username: sa  |  Password: (blank)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+POSTGRESQL SWAP (PRODUCTION / TEAM ENV)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+To switch to PostgreSQL later, just replace application.yml with:
+
+  spring:
+    datasource:
+      url: jdbc:postgresql://localhost:5432/monitordb
+      username: your_user
+      password: your_password
+      driver-class-name: org.postgresql.Driver
+    jpa:
+      database-platform: org.hibernate.dialect.PostgreSQLDialect
+      hibernate:
+        ddl-auto: update
+
+And swap the pom.xml dependency:
+  <dependency>
+    <groupId>org.postgresql</groupId>
+    <artifactId>postgresql</artifactId>
+    <scope>runtime</scope>
+  </dependency>
+
+No code changes required — only config changes.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 REACT FRONTEND (Single Page App)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 Pages / Components:
